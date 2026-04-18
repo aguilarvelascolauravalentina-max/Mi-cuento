@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>El Libro de Cuentos Mágicos</title>
+
+  <!-- ============================================================
+    PASO 1: FUENTES
+    Importamos dos fuentes de Google Fonts:
+    - Playfair Display: para títulos, estilo literario/elegante
+    - Lato: para el cuerpo del texto, limpia y legible
+  ============================================================ -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================================
+      PASO 2: RESET Y VARIABLES GLOBALES
+      Eliminamos márgenes/paddings por defecto del navegador
+      y definimos nuestra paleta de colores como variables CSS
+      para poder reutilizarlas en todo el documento.
+    ============================================================ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg: #0d0a1a;           /* fondo principal: azul muy oscuro */
+      --color-text: #f0e8d0;         /* texto principal: crema cálido */
+      --color-gold: #f5d98b;         /* dorado para acentos */
+      --color-gold-dark: #c9963a;    /* dorado oscuro para gradientes */
+      --color-surface: rgba(255, 255, 255, 0.04);  /* superficies sutiles */
+      --color-border: rgba(245, 217, 139, 0.2);    /* bordes dorados suaves */
+    }
+
+    /* ============================================================
+      PASO 3: ESTILOS BASE DEL BODY
+      Definimos la fuente, color de fondo y texto por defecto
+      para toda la página.
+    ============================================================ */
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+      PASO 4: ESTRELLAS ANIMADAS (FONDO DECORATIVO)
+      Las estrellas se crean dinámicamente con JavaScript.
+      Aquí solo definimos el contenedor y la animación.
+    ============================================================ */
+    #stars-container {
+      position: fixed;       /* fijas en pantalla, no se mueven al hacer scroll */
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;  /* no interfieren con clicks del usuario */
+      z-index: 0;            /* detrás de todo el contenido */
+    }
+
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate; /* parpadeo suave */
+    }
+
+    @keyframes twinkle {
+      0%   { opacity: 0.1; }
+      100% { opacity: 0.9; }
+    }
+
+    /* ============================================================
+      PASO 5: CONTENEDOR PRINCIPAL
+      Centra el contenido y limita el ancho máximo.
+      z-index: 1 para que esté sobre las estrellas del fondo.
+    ============================================================ */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    /* ============================================================
+      PASO 6: CABECERA / HEADER
+      El título principal de la página.
+    ============================================================ */
+    .header {
+      text-align: center;
+      padding: 2.5rem 0 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--color-gold);
+      letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: rgba(240, 232, 208, 0.5);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+    }
+
+    /* ============================================================
+      PASO 7: TARJETA DEL FORMULARIO
+      Contiene todos los campos de configuración del cuento.
+    ============================================================ */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ============================================================
+      PASO 8: ETIQUETAS DE CAMPOS (LABELS)
+      Estilo de las etiquetas encima de cada input.
+    ============================================================ */
+    label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ============================================================
+      PASO 9: CAMPOS DE FORMULARIO (INPUT Y SELECT)
+      Estilos compartidos para inputs de texto y desplegables.
+    ============================================================ */
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(245, 217, 139, 0.25);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      color: var(--color-text);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-appearance: none; /* elimina estilos por defecto en Safari */
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(245, 217, 139, 0.7);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Opciones del select heredan el fondo oscuro */
+    select option {
+      background: #1a1430;
+      color: var(--color-text);
+    }
+
+    /* ============================================================
+      PASO 10: GRID DE DOS COLUMNAS
+      Agrupa dos campos lado a lado en pantallas medianas/grandes.
+    ============================================================ */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    /* En móvil, los campos se apilan uno debajo del otro */
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+      PASO 11: GRUPO DE CAMPO (campo + label agrupados)
+    ============================================================ */
+    .field-group {
+      margin-bottom: 1.1rem;
+    }
+
+    /* ============================================================
+      PASO 12: BOTÓN PRINCIPAL "GENERAR CUENTO"
+      Usa un gradiente dorado animado para dar efecto de brillo.
+    ============================================================ */
+    .btn-generate {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-dark));
+      background-size: 200% 200%;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0d0a1a;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s, opacity 0.15s;
+      animation: shimmer 4s ease infinite;
+      margin-top: 0.5rem;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50%       { background-position: 100% 50%; }
+    }
+
+    .btn-generate:hover   { transform: translateY(-2px); opacity: 0.92; }
+    .btn-generate:active  { transform: scale(0.98); }
+    .btn-generate:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ============================================================
+      PASO 13: INDICADOR DE CARGA (DOTS)
+      Tres puntos animados que aparecen mientras la IA procesa.
+    ============================================================ */
+    .loading {
+      text-align: center;
+      padding: 1.5rem 0;
+      display: none; /* oculto por defecto, se muestra con JS */
+    }
+
+    .loading p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--color-gold);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .dots span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--color-gold);
+      border-radius: 50%;
+      margin: 0 3px;
+      animation: bounce 1.4s infinite both;
+    }
+
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
+      40%            { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ============================================================
+      PASO 14: ÁREA DEL CUENTO GENERADO
+      Aparece después de que la IA devuelve el resultado.
+    ============================================================ */
+    .story-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 2rem;
+      display: none; /* oculta hasta tener contenido */
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .story-card .divider {
+      width: 48px;
+      height: 1px;
+      background: rgba(245, 217, 139, 0.35);
+      margin: 1rem auto;
+    }
+
+    /* Título del cuento generado */
+    #story-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--color-gold);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Texto del cuento */
+    #story-body {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: #e8dfc5;
+      font-weight: 300;
+      white-space: pre-wrap; /* respeta saltos de línea de la IA */
+    }
+
+    /* ============================================================
+      PASO 15: BOTONES DE ACCIÓN POST-CUENTO
+    ============================================================ */
+    .story-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 0.55rem 1.1rem;
+      background: transparent;
+      border: 1px solid rgba(245, 217, 139, 0.35);
+      border-radius: 6px;
+      color: var(--color-gold);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 0.07em;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-action:hover  { background: rgba(245, 217, 139, 0.1); }
+    .btn-action:active { transform: scale(0.97); }
+
+    /* ============================================================
+      PASO 16: MENSAJE DE ERROR
+      Se muestra si la API falla o hay algún problema.
+    ============================================================ */
+    .error-msg {
+      color: #f08080;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 0.75rem;
+      background: rgba(240, 128, 128, 0.08);
+      border: 1px solid rgba(240, 128, 128, 0.25);
+      border-radius: 8px;
+      display: none;
+      margin-top: 0.75rem;
+    }
+
+    /* ============================================================
+      PASO 17: PIE DE PÁGINA
+    ============================================================ */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-bottom: 1.5rem;
+      font-size: 0.75rem;
+      color: rgba(240, 232, 208, 0.3);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+    PASO 18: CONTENEDOR DE ESTRELLAS (fondo animado)
+    Los elementos .star se crean con JavaScript más abajo.
+  ============================================================ -->
+  <div id="stars-container"></div>
+
+  <!-- ============================================================
+    PASO 19: CONTENIDO PRINCIPAL
+  ============================================================ -->
+  <div class="container">
+
+    <!-- Cabecera -->
+    <header class="header">
+      <h1>✦ El Libro de Cuentos Mágicos</h1>
+      <p>Inteligencia artificial · cada cuento, único e irrepetible</p>
+    </header>
+
+    <!-- ============================================================
+      PASO 20: FORMULARIO DE CONFIGURACIÓN
+      Cada campo permite personalizar el cuento que generará la IA.
+    ============================================================ -->
+    <div class="card">
+
+      <!-- Campo: protagonista (texto libre) -->
+      <div class="field-group">
+        <label for="hero">¿Quién es el protagonista?</label>
+        <input
+          type="text"
+          id="hero"
+          placeholder="Ej: una niña llamada Luna, un dragón pequeño..."
+        />
+      </div>
+
+      <!-- Fila: género y escenario -->
+      <div class="row">
+        <div class="field-group">
+          <label for="genre">Género del cuento</label>
+          <select id="genre">
+            <option value="aventura">🗺 Aventura</option>
+            <option value="fantasía">🧙 Fantasía</option>
+            <option value="misterio">🔍 Misterio</option>
+            <option value="fábula">🦊 Fábula</option>
+            <option value="ciencia ficción">🚀 Ciencia ficción</option>
+            <option value="cuento de hadas">🧚 Cuento de hadas</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="place">Escenario</label>
+          <select id="place">
+            <option value="un bosque encantado">🌲 Bosque encantado</option>
+            <option value="un castillo en las nubes">🏰 Castillo en las nubes</option>
+            <option value="el fondo del océano">🌊 Fondo del océano</option>
+            <option value="una galaxia lejana">🌌 Galaxia lejana</option>
+            <option value="un pueblo pequeño y misterioso">🏘 Pueblo misterioso</option>
+            <option value="las montañas nevadas">⛰ Montañas nevadas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Fila: moraleja y longitud -->
+      <div class="row">
+        <div class="field-group">
+          <label for="moral">Moraleja o valor</label>
+          <select id="moral">
+            <option value="la amistad todo lo puede">🤝 La amistad</option>
+            <option value="el valor de ser diferente">🌟 Ser diferente</option>
+            <option value="la honestidad es lo más valioso">💎 La honestidad</option>
+            <option value="nunca rendirse ante los obstáculos">💪 Perseverancia</option>
+            <option value="cuidar y respetar la naturaleza">🌿 Naturaleza</option>
+            <option value="la curiosidad abre nuevas puertas">🔭 Curiosidad</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="length">Longitud</label>
+          <select id="length">
+            <option value="corto (3 párrafos)">📖 Corto</option>
+            <option value="mediano (5 párrafos)" selected>📚 Mediano</option>
+            <option value="largo (7 párrafos)">📕 Largo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Botón para generar -->
+      <button class="btn-generate" id="btn-generate" onclick="generarCuento()">
+        ✦ Crear mi cuento mágico
+      </button>
+
+      <!-- Mensaje de error (oculto por defecto) -->
+      <div class="error-msg" id="error-msg">
+        ⚠ Ocurrió un error al conectar con la IA. Por favor intenta de nuevo.
+      </div>
+    </div>
+
+    <!-- ============================================================
+      PASO 21: INDICADOR DE CARGA (visible mientras la IA responde)
+    ============================================================ -->
+    <div class="loading" id="loading">
+      <p>Tejiendo magia con palabras...</p>
+      <div class="dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+      PASO 22: TARJETA DEL CUENTO GENERADO
+      Aparece y se rellena con la respuesta de la IA.
+    ============================================================ -->
+    <div class="story-card" id="story-card">
+      <div id="story-title"><!-- Título del cuento --></div>
+      <div class="divider"></div>
+      <div id="story-body"><!-- Texto del cuento --></div>
+
+      <!-- Acciones: copiar y generar otro -->
+      <div class="story-actions">
+        <button class="btn-action" onclick="copiarCuento()">⊕ Copiar cuento</button>
+        <button class="btn-action" onclick="generarOtro()">↺ Generar otro</button>
+      </div>
+    </div>
+
+    <footer>
+      Generado con ✦ Inteligencia Artificial · Gemini by Anthropic
+    </footer>
+  </div>
+
+
+  <!-- ============================================================
+    PASO 23: JAVASCRIPT
+    Aquí va toda la lógica de la aplicación.
+  ============================================================ -->
+  <script>
+
+    /* ----------------------------------------------------------
+      PASO 23.1: CREAR ESTRELLAS ANIMADAS EN EL FONDO
+      Generamos 70 elementos div con posición y tamaño aleatorios.
+    ---------------------------------------------------------- */
+    (function crearEstrellas() {
+      const contenedor = document.getElementById('stars-container');
+      for (let i = 0; i < 70; i++) {
+        const estrella = document.createElement('div');
+        estrella.className = 'star';
+        const tamaño = Math.random() * 2.5 + 0.5; // entre 0.5px y 3px
+        estrella.style.cssText = `
+          width: ${tamaño}px;
+          height: ${tamaño}px;
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          animation-delay: ${Math.random() * 3}s;
+          animation-duration: ${2 + Math.random() * 3}s;
+        `;
+        contenedor.appendChild(estrella);
+      }
+    })();
+
+
+    /* ----------------------------------------------------------
+      PASO 23.2: FUNCIÓN PRINCIPAL — GENERAR CUENTO
+      Se ejecuta cuando el usuario hace clic en el botón.
+    ---------------------------------------------------------- */
+    async function generarCuento() {
+
+      // 1. Leemos los valores del formulario
+      const protagonista = document.getElementById('hero').value.trim()
+                           || 'un niño curioso llamado Mateo';
+      const genero   = document.getElementById('genre').value;
+      const lugar    = document.getElementById('place').value;
+      const moraleja = document.getElementById('moral').value;
+      const longitud = document.getElementById('length').value;
+
+      // 2. Referencias a elementos del DOM
+      const btnGenerar  = document.getElementById('btn-generate');
+      const loading     = document.getElementById('loading');
+      const storCard    = document.getElementById('story-card');
+      const errorMsg    = document.getElementById('error-msg');
+
+      // 3. Estado de carga: mostrar indicador, ocultar resultados anteriores
+      btnGenerar.disabled = true;
+      loading.style.display = 'block';
+      storCard.style.display = 'none';
+      errorMsg.style.display = 'none';
+
+      /* ----------------------------------------------------------
+        PASO 23.3: CONSTRUIR EL PROMPT PARA LA IA
+        Le damos instrucciones claras y específicas a Gemini
+        sobre qué tipo de cuento queremos.
+      ---------------------------------------------------------- */
+      const prompt = `Escribe un cuento infantil ${longitud} de género ${genero}.
+
+Protagonista: ${protagonista}
+Escenario: ${lugar}
+Moraleja principal: ${moraleja}
+
+Instrucciones:
+- La PRIMERA línea debe ser exactamente: "Título: [pon aquí un título creativo]"
+- Usa lenguaje poético, cálido y apropiado para niños
+- Incluye descripciones vívidas y mágicas del escenario
+- Estructura: inicio atrapador → desarrollo emocionante → final feliz con moraleja
+- No incluyas ningún comentario extra, solo el cuento comenzando con la línea del título.`;
+
+      try {
+        /* ----------------------------------------------------------
+          PASO 23.4: LLAMADA A LA API DE ANTHROPIC (Gemini)
+          Enviamos el prompt al modelo y esperamos la respuesta.
+          
+          IMPORTANTE: La API key se inyecta automáticamente en
+          el entorno de Gemini.ai. Si usas esto en tu propio
+          servidor, debes agregar:
+            "x-api-key": "TU_API_KEY_AQUÍ"
+          en los headers.
+        ---------------------------------------------------------- */
+        const respuesta = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=AIzaSyCae3rfSt6k2G1rBlXR-kqhutuUtgIXnxQ', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: prompt
+                  }
+                ]
+              }
+            ]
+          })
+        });
+
+        /* ----------------------------------------------------------
+          PASO 23.5: PROCESAR LA RESPUESTA
+          La API de Gemini devuelve un JSON con el campo "candidates"
+          que contiene el contenido generado. Extraemos el texto.
+        ---------------------------------------------------------- */
+        const datos = await respuesta.json();
+
+        // Verificar si hay error en la respuesta
+        if (datos.error) {
+          throw new Error(`Error de API: ${datos.error.message}`);
+        }
+
+        // Extraer el texto de la respuesta de Gemini
+        const textoCompleto = datos.candidates[0].content.parts
+          .map(part => part.text || '')
+          .join('');
+
+        /* ----------------------------------------------------------
+          PASO 23.6: SEPARAR TÍTULO Y CUERPO DEL CUENTO
+          La IA devuelve "Título: ..." en la primera línea.
+          Separamos esa línea del resto del texto.
+        ---------------------------------------------------------- */
+        const lineas = textoCompleto.trim().split('\n');
+        let titulo = '✦ Un cuento mágico';
+        let cuerpo = textoCompleto.trim();
+
+        // Si la primera línea empieza con "Título:", la separamos
+        if (lineas[0].toLowerCase().startsWith('título:')) {
+          titulo = lineas[0].replace(/^título:\s*/i, '').trim();
+          cuerpo = lineas.slice(1).join('\n').trim();
+        }
+
+        /* ----------------------------------------------------------
+          PASO 23.7: MOSTRAR EL CUENTO EN LA PÁGINA
+          Insertamos el título y el cuerpo en los elementos del DOM.
+        ---------------------------------------------------------- */
+        document.getElementById('story-title').textContent = titulo;
+        document.getElementById('story-body').textContent  = cuerpo;
+
+        // Mostramos la tarjeta del cuento
+        storCard.style.display = 'block';
+
+        // Hacemos scroll suave hasta el cuento
+        storCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (error) {
+        /* ----------------------------------------------------------
+          PASO 23.8: MANEJO DE ERRORES
+          Si algo falla (sin conexión, error de API, etc.),
+          mostramos un mensaje amigable al usuario.
+        ---------------------------------------------------------- */
+        console.error('Error al llamar a la API:', error);
+        errorMsg.style.display = 'block';
+      }
+
+      /* ----------------------------------------------------------
+        PASO 23.9: RESTAURAR ESTADO DEL BOTÓN
+        Siempre ocultamos el loading y reactivamos el botón,
+        haya habido error o no.
+      ---------------------------------------------------------- */
+      loading.style.display = 'none';
+      btnGenerar.disabled   = false;
+    }
+
+
+    /* ----------------------------------------------------------
+      PASO 23.10: FUNCIÓN — COPIAR CUENTO AL PORTAPAPELES
+      Une el título y el cuerpo, y los copia.
+    ---------------------------------------------------------- */
+    function copiarCuento() {
+      const titulo = document.getElementById('story-title').textContent;
+      const cuerpo = document.getElementById('story-body').textContent;
+      const textoFinal = titulo + '\n\n' + cuerpo;
+
+      navigator.clipboard.writeText(textoFinal).then(() => {
+        const btn = document.querySelector('.btn-action');
+        btn.textContent = '✓ ¡Copiado!';
+        setTimeout(() => {
+          btn.textContent = '⊕ Copiar cuento';
+        }, 2500);
+      });
+    }
+
+
+    /* ----------------------------------------------------------
+      PASO 23.11: FUNCIÓN — GENERAR OTRO CUENTO
+      Oculta el cuento actual y hace scroll arriba para que
+      el usuario pueda cambiar los parámetros.
+    ---------------------------------------------------------- */
+    function generarOtro() {
+      document.getElementById('story-card').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+  </script>
+
+</body>
+</html>
